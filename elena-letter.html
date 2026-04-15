@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>For Elena 🧡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Nunito:wght@300;400;500&display=swap');
+
+:root{
+  --orange:#FF7A1A;
+  --orange-light:#FFA050;
+  --orange-glow:#FFB86020;
+  --pink:#FFB8C8;
+  --green:#A8E6A0;
+  --dark:#0E0704;
+  --dark2:#1A0C06;
+  --warm:#FFF0E0;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--dark);
+  font-family:'Nunito',sans-serif;
+  touch-action:none;
+}
+
+/* ─── CANVAS LAYER ─────────────────────────── */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ─── SCREENS ──────────────────────────────── */
+.screen{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 24px;
+  opacity:0;pointer-events:none;
+  transition:opacity .8s ease;
+}
+.screen.active{opacity:1;pointer-events:all;}
+
+/* ─── OPENING ──────────────────────────────── */
+#openScreen{
+  background:radial-gradient(ellipse at 50% 60%, #2A0E04 0%, #0E0704 70%);
+  z-index:20;
+}
+.open-glow{
+  width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,#FF9030,#FF5010);
+  box-shadow:0 0 40px #FF801560,0 0 90px #FF401030;
+  margin-bottom:24px;
+  animation:breathe 3s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 0 40px #FF801560,0 0 90px #FF401030;}50%{transform:scale(1.08);box-shadow:0 0 60px #FFA03090,0 0 120px #FF601050;}}
+.open-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.6rem;font-weight:300;
+  color:#FFD080;letter-spacing:.05em;
+  text-shadow:0 0 30px #FF8030AA,0 0 60px #FF401040;
+  text-align:center;line-height:1.1;
+}
+.open-sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:1.05rem;color:#FF904050;margin-top:10px;
+  letter-spacing:.1em;text-align:center;
+}
+.open-dedication{
+  margin-top:14px;font-size:.75rem;
+  color:#FF703040;letter-spacing:.18em;text-transform:uppercase;text-align:center;
+}
+#openBtn{
+  margin-top:44px;
+  padding:16px 52px;
+  background:linear-gradient(135deg,#FF8C30,#FF4010);
+  border:none;border-radius:50px;
+  color:#FFF;font-family:'Nunito',sans-serif;
+  font-size:1rem;font-weight:500;letter-spacing:.06em;
+  cursor:pointer;
+  box-shadow:0 4px 30px #FF601040,0 0 0 1px rgba(255,140,60,.2);
+  animation:btnGlow 2.5s ease-in-out infinite;
+  transition:transform .12s;
+}
+#openBtn:active{transform:scale(.94);}
+@keyframes btnGlow{0%,100%{box-shadow:0 4px 20px #FF601030;}50%{box-shadow:0 4px 50px #FF903080,0 0 80px #FF501020;}}
+
+/* ─── PUZZLE SCREEN ─────────────────────────── */
+#puzzleScreen{
+  background:transparent;
+  justify-content:flex-start;
+  padding-top:0;
+}
+
+/* Letter panel */
+#letterPanel{
+  position:fixed;bottom:0;left:0;right:0;
+  background:linear-gradient(180deg,rgba(14,7,4,0) 0%,rgba(14,7,4,.97) 18%,rgba(14,7,4,1) 100%);
+  padding:20px 24px 28px;
+  z-index:30;
+  min-height:160px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.letter-progress{
+  display:flex;gap:5px;margin-bottom:14px;
+}
+.letter-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,130,40,.18);
+  transition:background .6s ease,box-shadow .6s ease;
+}
+.letter-dot.done{background:#FF8030;box-shadow:0 0 8px #FF8030;}
+.letter-dot.active{background:#FFB060;box-shadow:0 0 12px #FFB060,0 0 24px #FF803060;}
+
+.letter-text{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.05rem;
+  color:#FFE8CC;line-height:1.85;
+  min-height:80px;
+  text-shadow:0 0 20px rgba(255,140,40,.15);
+}
+.letter-sig{
+  font-family:'Cormorant Garamond',serif;
+  color:#FF9040;font-size:.95rem;
+  margin-top:8px;font-style:normal;
+}
+
+/* Puzzle area */
+#puzzleArea{
+  position:fixed;
+  top:0;left:0;right:0;
+  bottom:220px;
+  display:flex;align-items:center;justify-content:center;
+  z-index:20;
+}
+#puzzleCanvas{
+  touch-action:none;
+  cursor:grab;
+}
+#puzzleCanvas:active{cursor:grabbing;}
+
+/* Piece count hint */
+#pieceHint{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:#FF703050;z-index:40;
+  font-family:'Nunito',sans-serif;
+  transition:opacity .4s;
+}
+
+/* ─── BEB ───────────────────────────────────── */
+#bebCanvas{
+  position:fixed;z-index:50;
+  pointer-events:none;
+  bottom:210px;
+  width:80px;height:70px;
+}
+#bebMsg{
+  position:fixed;z-index:51;
+  background:rgba(14,7,4,.92);
+  border:1px solid rgba(255,140,60,.3);
+  border-radius:14px;padding:10px 15px;
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:.88rem;color:#FFD090;
+  max-width:220px;text-align:center;line-height:1.6;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s;
+  box-shadow:0 0 20px rgba(255,100,20,.15);
+}
+#bebMsg::before{
+  content:'';position:absolute;bottom:-7px;left:24px;
+  width:13px;height:13px;
+  background:rgba(14,7,4,.92);
+  border-right:1px solid rgba(255,140,60,.3);
+  border-bottom:1px solid rgba(255,140,60,.3);
+  transform:rotate(45deg);
+}
+#bebMsg.show{opacity:1;}
+
+/* ─── FINAL SCREEN ──────────────────────────── */
+#finalScreen{
+  background:rgba(14,7,4,.0);
+  z-index:60;
+  text-align:center;
+}
+#finalScreen.active{background:rgba(14,7,4,.92);}
+.final-badge{
+  font-size:2rem;margin-bottom:16px;
+  animation:badgeFloat 3s ease-in-out infinite;
+}
+@keyframes badgeFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+.final-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem;font-weight:500;
+  color:#FFD080;
+  text-shadow:0 0 30px #FF803090;
+  line-height:1.3;margin-bottom:6px;
+}
+.final-name{color:#FF9040;}
+.final-body{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1rem;
+  color:#FFE0B0;line-height:1.95;
+  max-width:300px;margin:16px auto 0;
+}
+.final-sig{
+  font-family:'Cormorant Garamond',serif;
+  color:#FF8030;font-size:1rem;
+  margin-top:16px;
+}
+.final-line{
+  opacity:0;transform:translateY(6px);
+  transition:opacity .9s ease,transform .9s ease;
+}
+.final-line.show{opacity:1;transform:translateY(0);}
+#replayBtn{
+  margin-top:28px;
+  padding:12px 36px;
+  background:linear-gradient(135deg,#FF8030,#FF4010);
+  border:none;border-radius:40px;
+  color:#fff;font-family:'Nunito',sans-serif;
+  font-size:.9rem;cursor:pointer;
+  opacity:0;transition:opacity .8s;
+  box-shadow:0 0 20px #FF601040;
+}
+#replayBtn.show{opacity:1;}
+
+/* ─── SNAP FEEDBACK ─────────────────────────── */
+.snap-ring{
+  position:fixed;border-radius:50%;
+  border:2px solid #FF9030;
+  pointer-events:none;z-index:55;
+  animation:snapPop .5s ease-out forwards;
+}
+@keyframes snapPop{0%{transform:translate(-50%,-50%) scale(.3);opacity:1;}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0;}}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- OPENING -->
+<div class="screen active" id="openScreen">
+  <div class="open-glow"></div>
+  <div class="open-title">For Elena</div>
+  <div class="open-sub">a letter in pieces</div>
+  <div class="open-dedication">with love, from Ismaïl 🧡</div>
+  <button id="openBtn" onclick="startPuzzle()">Open your gift ✨</button>
+</div>
+
+<!-- PUZZLE -->
+<div class="screen" id="puzzleScreen">
+  <div id="pieceHint">tap & drag pieces into place</div>
+  <div id="puzzleArea"><canvas id="puzzleCanvas"></canvas></div>
+  <canvas id="bebCanvas"></canvas>
+  <div id="bebMsg">Beb thinks you're the best human ever… I agree. 🧡</div>
+  <div id="letterPanel">
+    <div class="letter-progress" id="letterProgress"></div>
+    <div class="letter-text" id="letterText"></div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="finalScreen">
+  <div class="final-badge">🎉</div>
+  <div class="final-title">Happy Birthday,<br/><span class="final-name">Elena</span> 💛</div>
+  <div class="final-body">
+    <div class="final-line" id="fn0">Every piece you placed…</div>
+    <div class="final-line" id="fn1">was a piece of my heart for you.</div>
+    <div class="final-line" id="fn2"><br/>And this is only the beginning</div>
+    <div class="final-line" id="fn3">of everything I want to give you.</div>
+  </div>
+  <div class="final-sig final-line" id="fn4">— Ismaïl 🧡</div>
+  <button id="replayBtn" onclick="replay()">Read again ✨</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  AUDIO ENGINE  (Web Audio API — no files)
+// ════════════════════════════════════════════════
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+
+function mkReverb(s=2){
+  const conv=AC.createConvolver();
+  const len=AC.sampleRate*s, buf=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);}
+  conv.buffer=buf; return conv;
+}
+
+const masterGain=AC.createGain(); masterGain.gain.value=.55; masterGain.connect(AC.destination);
+const reverb=mkReverb(2.5); reverb.connect(masterGain);
+const reverbGain=AC.createGain(); reverbGain.gain.value=.35; reverbGain.connect(reverb);
+
+function tone(freq,dur,vol=.18,type='sine',delay=0){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,AC.currentTime+delay);
+  g.gain.linearRampToValueAtTime(vol,AC.currentTime+delay+.02);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+delay+dur);
+  o.connect(g); g.connect(masterGain); g.connect(reverbGain);
+  o.start(AC.currentTime+delay); o.stop(AC.currentTime+delay+dur+.05);
+}
+
+function chime(){ // sparkle sound
+  const notes=[523,659,784,1047];
+  notes.forEach((f,i)=>tone(f,.4,.12,'sine',i*.06));
+}
+function softSnap(){ // piece placed
+  tone(880,.15,.1,'sine');
+  tone(1320,.2,.08,'sine',.04);
+  tone(1760,.25,.06,'sine',.08);
+}
+function heartComplete(){
+  const chord=[261,329,392,523,659,784];
+  chord.forEach((f,i)=>tone(f,1.5,.1,'sine',i*.08));
+}
+
+// Ambient pad loop
+function startAmbient(){
+  function playPad(){
+    const pads=[130,164,196,246];
+    pads.forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain(),flt=AC.createBiquadFilter();
+      o.type='sine'; o.frequency.value=f;
+      flt.type='lowpass'; flt.frequency.value=400+i*80;
+      g.gain.setValueAtTime(.0,AC.currentTime);
+      g.gain.linearRampToValueAtTime(.04+i*.008,AC.currentTime+2);
+      g.gain.linearRampToValueAtTime(.0,AC.currentTime+7);
+      o.connect(flt); flt.connect(g); g.connect(reverb); g.connect(masterGain);
+      o.start(); o.stop(AC.currentTime+8);
+    });
+    setTimeout(playPad,6000);
+  }
+  playPad();
+
+  // Occasional high shimmer
+  function shimmer(){
+    if(Math.random()>.55) tone(1568+Math.random()*400,.8,.04,'sine');
+    setTimeout(shimmer,2000+Math.random()*4000);
+  }
+  shimmer();
+}
+
+// ════════════════════════════════════════════════
+//  BACKGROUND CANVAS  (particles + stars)
+// ════════════════════════════════════════════════
+const bgC=document.getElementById('bgCanvas');
+const bgX=bgC.getContext('2d');
+let BW,BH;
+function resizeBg(){BW=bgC.width=window.innerWidth;BH=bgC.height=window.innerHeight;}
+resizeBg(); window.addEventListener('resize',resizeBg);
+
+const STARS=Array.from({length:180},()=>({
+  x:Math.random()*3000,y:Math.random()*BH,
+  r:.3+Math.random()*1.2,t:Math.random()*6.28,s:.008+Math.random()*.012
+}));
+const FLOATS=Array.from({length:28},()=>({
+  x:Math.random()*BW,y:Math.random()*BH,
+  vx:(Math.random()-.5)*.18,vy:-.1-Math.random()*.15,
+  r:1.5+Math.random()*3,life:Math.random(),
+  col:Math.random()>.5?'255,140,60':'255,180,100'
+}));
+
+let bgT=0;
+function drawBg(){
+  bgX.clearRect(0,0,BW,BH);
+  // Deep warm gradient
+  const grd=bgX.createRadialGradient(BW*.5,BH*.55,50,BW*.5,BH*.55,BH);
+  grd.addColorStop(0,'#1E0A04'); grd.addColorStop(.5,'#120603'); grd.addColorStop(1,'#080200');
+  bgX.fillStyle=grd; bgX.fillRect(0,0,BW,BH);
+
+  // Subtle vignette top
+  const vig=bgX.createLinearGradient(0,0,0,BH*.4);
+  vig.addColorStop(0,'rgba(0,0,0,.4)'); vig.addColorStop(1,'transparent');
+  bgX.fillStyle=vig; bgX.fillRect(0,0,BW,BH*.4);
+
+  // Stars
+  STARS.forEach(s=>{
+    s.t+=s.s;
+    const a=(Math.sin(s.t)+1)*.35+.05;
+    bgX.fillStyle=`rgba(255,220,160,${a})`;
+    bgX.beginPath(); bgX.arc(s.x%BW,s.y,s.r,0,6.28); bgX.fill();
+  });
+
+  // Floating particles
+  FLOATS.forEach(f=>{
+    f.x+=f.vx; f.y+=f.vy; f.life-=.003;
+    if(f.life<=0||f.y<-10){f.life=1;f.x=Math.random()*BW;f.y=BH+10;}
+    bgX.fillStyle=`rgba(${f.col},${f.life*.22})`;
+    bgX.beginPath(); bgX.arc(f.x,f.y,f.r,0,6.28); bgX.fill();
+  });
+  bgT++;
+}
+
+// ════════════════════════════════════════════════
+//  LETTER CONTENT
+// ════════════════════════════════════════════════
+const LETTER_PARTS=[
+  {
+    text:`Elena…\n\nI wanted to write you a letter,\nbut somehow… words didn't feel enough.\n\nSo I made you something you could touch,\nsomething you could feel… piece by piece.\n\nJust like us.`,
+  },
+  {
+    text:`You came into my life so quietly…\nbut now I can't imagine a single day without you.\n\nEven with all this distance between us,\nyou're still the closest person to my heart.`,
+  },
+  {
+    text:`Every message, every moment,\nevery small thing we share…\nmeans more to me than you probably realize.\n\nSometimes I wish I could just reach through the screen,\nhold you for a second,\nand make time stop there.`,
+  },
+  {
+    text:`But maybe…\nall this waiting has a meaning.\n\nMaybe every day apart\nis just one more step toward the moment\nwe finally meet.`,
+  },
+  {
+    text:`Elena…\n\nOne day,\nI won't have to write things like this anymore.\n\nBecause I'll be right there next to you.`,
+    sig:`— Ismaïl 🧡`
+  },
+];
+const TOTAL_PARTS=LETTER_PARTS.length;
+
+// ════════════════════════════════════════════════
+//  PUZZLE ENGINE
+// ════════════════════════════════════════════════
+const pzC=document.getElementById('puzzleCanvas');
+const pzX=pzC.getContext('2d');
+let PW,PH,CX,CY,HR; // puzzle dimensions
+let pieces=[];
+let dragging=null,dragOX=0,dragOY=0;
+let placedCount=0;
+let pzActive=false;
+let heartGlowAmt=0;
+let finalAnimT=0;
+let finalMode=false;
+let burstParticles=[];
+
+// 10 puzzle pieces arranged in heart shape
+// Each piece is a sector/region of the heart
+const PIECE_COUNT=10;
+
+// Heart math
+function heartPoint(t){
+  // Parametric heart: x=16sin³t, y=13cost−5cos2t−2cos3t−cos4t
+  const s=Math.sin(t), c=Math.cos(t);
+  return{
+    x: 16*s*s*s,
+    y:-(13*c - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t))
+  };
+}
+
+function sizeCanvas(){
+  const area=document.getElementById('puzzleArea');
+  const R=area.getBoundingClientRect();
+  PW=Math.min(R.width,R.height*.95,360);
+  PH=PW;
+  pzC.width=PW; pzC.height=PH;
+  CX=PW/2; CY=PH/2;
+  HR=PW*.44; // heart radius scale
+}
+
+// Build pieces from heart grid
+function buildPieces(){
+  pieces=[];
+  // We divide the heart into a 4×3 logical grid and assign each cell a piece
+  // Piece shape: clipped region of heart that "belongs" to that grid slot
+  const ROWS=[[0,1,2],[3,4,5],[6,7,8],[9]]; // groups
+  // Each piece has: id, target (snapped) position, current position, snapped bool
+  // Simple approach: 10 circular/organic pieces at known positions in the heart
+
+  // Define 10 anchor positions within the heart (normalized, then scaled)
+  const anchors=[
+    // top lobes
+    {nx:-.38,ny:-.62},// 0 top-left
+    {nx: .38,ny:-.62},// 1 top-right
+    // upper body
+    {nx:-.55,ny:-.20},// 2 left-mid-upper
+    {nx:  .0,ny:-.35},// 3 center-upper
+    {nx: .55,ny:-.20},// 4 right-mid-upper
+    // middle
+    {nx:-.45,ny: .10},// 5 left-mid
+    {nx:  .0,ny: .05},// 6 center
+    {nx: .45,ny: .10},// 7 right-mid
+    // lower
+    {nx:-.22,ny: .42},// 8 lower-left
+    {nx: .22,ny: .42},// 9 lower-right
+  ];
+
+  // Piece radius (visual)
+  const pr=HR*.28;
+
+  // Scatter positions (random around the heart, kept within canvas)
+  const margin=pr+10;
+  const placedPositions=[];
+
+  anchors.forEach((a,i)=>{
+    const tx=CX+a.nx*HR*.88;
+    const ty=CY+a.ny*HR*.88;
+
+    // Random scatter that doesn't overlap too badly
+    let sx,sy,attempts=0;
+    do{
+      sx=margin+Math.random()*(PW-margin*2);
+      sy=margin+Math.random()*(PH-margin*2);
+      attempts++;
+    }while(attempts<40 && placedPositions.some(p=>Math.hypot(p.x-sx,p.y-sy)<pr*1.6));
+    placedPositions.push({x:sx,y:sy});
+
+    // Piece color tint cycling through orange/pink/green
+    const tints=[
+      '#FF8030','#FF6020','#FFA040','#FF5520',
+      '#FFB0C0','#FF9090','#A8E6A0','#80D880',
+      '#FF7030','#FFB840'
+    ];
+
+    pieces.push({
+      id:i,
+      tx,ty,       // target (snap) position
+      x:sx,y:sy,   // current position
+      r:pr,        // radius
+      snapped:false,
+      tint:tints[i%tints.length],
+      wobble:Math.random()*6.28, // animation offset
+      shape:i,     // shape variant 0-4
+      letterPart:Math.floor(i/(PIECE_COUNT/TOTAL_PARTS)), // which letter part
+      glowAmt:0,
+      snapAnim:0,
+    });
+  });
+}
+
+// ════════════════════════════════════════════════
+//  DRAW PUZZLE
+// ════════════════════════════════════════════════
+let pzT=0;
+
+function heartPath(cx2,cy2,scale,ctx2){
+  ctx2=ctx2||pzX;
+  ctx2.save();
+  ctx2.translate(cx2,cy2);
+  ctx2.beginPath();
+  for(let i=0;i<=200;i++){
+    const t2=(i/200)*Math.PI*2;
+    const p=heartPoint(t2);
+    const x2=p.x*scale/16, y2=p.y*scale/16;
+    if(i===0) ctx2.moveTo(x2,y2); else ctx2.lineTo(x2,y2);
+  }
+  ctx2.closePath();
+  ctx2.restore();
+}
+
+function drawPiece(p){
+  pzX.save();
+  const wb=Math.sin(pzT*.04+p.wobble)*(!p.snapped?2.5:0);
+
+  // Shadow
+  pzX.shadowColor='rgba(0,0,0,.35)';
+  pzX.shadowBlur=p===dragging?18:8;
+  pzX.shadowOffsetY=p===dragging?6:3;
+
+  pzX.translate(p.x,p.y+wb);
+  if(p===dragging) pzX.scale(1.08,1.08);
+
+  // Shape variants (organic blob pieces)
+  pzX.beginPath();
+  const r=p.r, sh=p.shape%5;
+  if(sh===0){ // round
+    pzX.arc(0,0,r,0,6.28);
+  } else if(sh===1){ // squircle
+    const k=r*.55;
+    pzX.moveTo(-r,0);
+    pzX.bezierCurveTo(-r,-k,-k,-r,0,-r);
+    pzX.bezierCurveTo(k,-r,r,-k,r,0);
+    pzX.bezierCurveTo(r,k,k,r,0,r);
+    pzX.bezierCurveTo(-k,r,-r,k,-r,0);
+  } else if(sh===2){ // teardrop-ish
+    pzX.moveTo(0,-r);
+    pzX.bezierCurveTo(r*.8,-r*.8,r,0,r*.3,r*.7);
+    pzX.bezierCurveTo(0,r,-r*.3,r*.7,-r*.3,r*.7);
+    pzX.bezierCurveTo(-r,0,-r*.8,-r*.8,0,-r);
+  } else if(sh===3){ // leaf
+    pzX.moveTo(0,-r);
+    pzX.quadraticCurveTo(r*1.1,0,0,r);
+    pzX.quadraticCurveTo(-r*1.1,0,0,-r);
+  } else { // pentagon-ish
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5-Math.PI/2, rr=r*(1+.12*Math.sin(i*1.7));
+      if(i===0)pzX.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);
+      else pzX.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);
+    }
+    pzX.closePath();
+  }
+
+  // Fill
+  if(p.snapped){
+    // Glowing orange-warm fill
+    const grd=pzX.createRadialGradient(0,0,0,0,0,r);
+    grd.addColorStop(0,'#FFB060');
+    grd.addColorStop(.5,p.tint);
+    grd.addColorStop(1,'#FF4010');
+    pzX.fillStyle=grd;
+  } else {
+    const grd=pzX.createRadialGradient(-r*.2,-r*.2,0,0,0,r*1.2);
+    grd.addColorStop(0,'rgba(255,180,100,.22)');
+    grd.addColorStop(.6,'rgba(255,100,30,.14)');
+    grd.addColorStop(1,'rgba(255,60,10,.08)');
+    pzX.fillStyle=grd;
+  }
+  pzX.fill();
+
+  // Border
+  pzX.strokeStyle=p.snapped?'rgba(255,200,100,.8)':'rgba(255,130,50,.45)';
+  pzX.lineWidth=p===dragging?2:1.5;
+  pzX.stroke();
+
+  // Snap glow ring
+  if(p.snapAnim>0){
+    pzX.globalAlpha=p.snapAnim;
+    pzX.strokeStyle='#FFD060';
+    pzX.lineWidth=3;
+    pzX.scale(1+(.8*(1-p.snapAnim)),1+(.8*(1-p.snapAnim)));
+    pzX.stroke();
+    pzX.globalAlpha=1;
+  }
+
+  // Inner symbol (unsnapped: number glyph; snapped: heart)
+  if(!p.snapped){
+    pzX.fillStyle='rgba(255,160,80,.7)';
+    pzX.font=`${r*.55}px Cormorant Garamond,serif`;
+    pzX.textAlign='center'; pzX.textBaseline='middle';
+    pzX.fillText(['♡','✦','◇','☽','✿','❋','◈','✧','⊹','♡'][p.id],0,0);
+  } else {
+    pzX.fillStyle='rgba(255,240,200,.9)';
+    pzX.font=`${r*.5}px serif`;
+    pzX.textAlign='center'; pzX.textBaseline='middle';
+    pzX.fillText('♥',0,0);
+  }
+
+  pzX.restore();
+}
+
+function drawHeartOutline(){
+  // Background heart shadow/glow (shows where the heart should be)
+  const grd=pzX.createRadialGradient(CX,CY,10,CX,CY,HR*1.1);
+  grd.addColorStop(0,`rgba(255,120,30,${.06+heartGlowAmt*.18})`);
+  grd.addColorStop(1,'rgba(255,60,10,0)');
+  pzX.fillStyle=grd;
+  pzX.beginPath(); pzX.arc(CX,CY,HR*1.1,0,6.28); pzX.fill();
+
+  // Heart outline dotted
+  pzX.save();
+  pzX.setLineDash([4,8]);
+  pzX.strokeStyle=`rgba(255,140,50,${.18+heartGlowAmt*.35})`;
+  pzX.lineWidth=1.5;
+  heartPath(CX,CY,HR*1.1);
+  pzX.stroke();
+  pzX.setLineDash([]);
+
+  // If complete: filled glowing heart
+  if(heartGlowAmt>.9){
+    const hg=pzX.createRadialGradient(CX,CY,0,CX,CY,HR*1.1);
+    hg.addColorStop(0,'rgba(255,190,80,.35)');
+    hg.addColorStop(.5,'rgba(255,120,30,.18)');
+    hg.addColorStop(1,'rgba(255,60,10,0)');
+    pzX.fillStyle=hg;
+    heartPath(CX,CY,HR*1.1);
+    pzX.fill();
+  }
+  pzX.restore();
+}
+
+function drawBurstParticles(){
+  burstParticles.forEach(p=>{
+    pzX.save();
+    pzX.globalAlpha=p.life;
+    pzX.fillStyle=p.col;
+    pzX.beginPath(); pzX.arc(p.x,p.y,p.r,0,6.28); pzX.fill();
+    pzX.restore();
+  });
+}
+
+function spawnBurst(x,y,col='#FF8030'){
+  for(let i=0;i<22;i++){
+    const a=Math.random()*Math.PI*2, s=1+Math.random()*3.5;
+    burstParticles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:.025+Math.random()*.02,r:2+Math.random()*3.5,col});
+  }
+}
+
+function spawnHeartBurst(){
+  // Many particles from heart center
+  const cols=['#FF8030','#FFB040','#FF5520','#FFD060','#FFB8C8','#A8E6A0'];
+  for(let i=0;i<80;i++){
+    const a=Math.random()*Math.PI*2, s=.5+Math.random()*5;
+    const col=cols[Math.floor(Math.random()*cols.length)];
+    burstParticles.push({x:CX,y:CY,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.5,life:1,dec:.012+Math.random()*.015,r:2+Math.random()*5,col});
+  }
+}
+
+// ════════════════════════════════════════════════
+//  BEB THE CAT (canvas drawn)
+// ════════════════════════════════════════════════
+const bebCv=document.getElementById('bebCanvas');
+const bebX=bebCv.getContext('2d');
+let bebState='idle'; // idle|sitting|walking|onPiece
+let bebX_pos=BW*.8, bebTarget=BW*.8;
+let bebT2=0, bebTail=0;
+let bebVisible=false;
+let bebSitTimer=0;
+let bebSitPiece=null; // which piece beb is sitting on
+
+function drawBeb(){
+  bebX.clearRect(0,0,80,70);
+  if(!bebVisible) return;
+  bebT2++;
+  const b=Math.sin(bebT2*.12)*(bebState==='idle'?.8:0);
+  bebTail=Math.sin(bebT2*.08)*1.3;
+
+  const cx2=40,cy2=42;
+
+  // Shadow
+  bebX.fillStyle='rgba(0,0,0,.18)';
+  bebX.beginPath(); bebX.ellipse(cx2,cy2+14,16,3,0,0,6.28); bebX.fill();
+
+  // Tail
+  bebX.save(); bebX.translate(cx2+18,cy2+4+b);
+  bebX.rotate(bebTail*.4);
+  bebX.strokeStyle='#9a8870'; bebX.lineWidth=4; bebX.lineCap='round';
+  bebX.beginPath(); bebX.moveTo(0,0); bebX.quadraticCurveTo(12,-10,10,-20); bebX.stroke();
+  bebX.restore();
+
+  // Body
+  bebX.fillStyle='#9a8870';
+  bebX.beginPath(); bebX.ellipse(cx2,cy2+4+b,16,12,0,0,6.28); bebX.fill();
+  bebX.fillStyle='#f0ede8';
+  bebX.beginPath(); bebX.ellipse(cx2,cy2+6+b,9,10,0,0,6.28); bebX.fill();
+  // Stripes
+  bebX.strokeStyle='#6a5840'; bebX.lineWidth=2;
+  [[-6,0],[0,-2],[6,0]].forEach(([sx])=>{
+    bebX.beginPath(); bebX.moveTo(cx2+sx-2,cy2+b); bebX.lineTo(cx2+sx,cy2+12+b); bebX.stroke();
+  });
+  // Paws
+  bebX.fillStyle='#9a8870';
+  bebX.beginPath(); bebX.ellipse(cx2-9,cy2+14+b,6,4,-.1,0,6.28); bebX.fill();
+  bebX.beginPath(); bebX.ellipse(cx2+9,cy2+14+b,6,4,.1,0,6.28); bebX.fill();
+  bebX.fillStyle='#f0ede8';
+  bebX.beginPath(); bebX.ellipse(cx2-9,cy2+16+b,5,3,0,0,6.28); bebX.fill();
+  bebX.beginPath(); bebX.ellipse(cx2+9,cy2+16+b,5,3,0,0,6.28); bebX.fill();
+
+  // Head
+  bebX.fillStyle='#9a8870';
+  bebX.beginPath(); bebX.ellipse(cx2,cy2-8+b,13,12,0,0,6.28); bebX.fill();
+  // Ears
+  bebX.fillStyle='#9a8870';
+  bebX.beginPath(); bebX.moveTo(cx2-8,cy2-16+b); bebX.lineTo(cx2-14,cy2-26+b); bebX.lineTo(cx2-3,cy2-18+b); bebX.fill();
+  bebX.beginPath(); bebX.moveTo(cx2+8,cy2-16+b); bebX.lineTo(cx2+14,cy2-26+b); bebX.lineTo(cx2+3,cy2-18+b); bebX.fill();
+  bebX.fillStyle='#c09090';
+  bebX.beginPath(); bebX.moveTo(cx2-8,cy2-16+b); bebX.lineTo(cx2-12,cy2-23+b); bebX.lineTo(cx2-4,cy2-17+b); bebX.fill();
+  bebX.beginPath(); bebX.moveTo(cx2+8,cy2-16+b); bebX.lineTo(cx2+12,cy2-23+b); bebX.lineTo(cx2+4,cy2-17+b); bebX.fill();
+  // White face
+  bebX.fillStyle='#f0ede8';
+  bebX.beginPath(); bebX.ellipse(cx2,cy2-7+b,8.5,9,0,0,6.28); bebX.fill();
+  // Eyes
+  function catEye(ex,ey){
+    bebX.fillStyle='#c8e040'; bebX.beginPath(); bebX.ellipse(ex,ey,4,3.5,0,0,6.28); bebX.fill();
+    bebX.fillStyle='#1a1800'; bebX.beginPath(); bebX.ellipse(ex,ey,2,3,0,0,6.28); bebX.fill();
+    bebX.fillStyle='#fff'; bebX.beginPath(); bebX.arc(ex+1,ey-1,1,0,6.28); bebX.fill();
+  }
+  catEye(cx2-5,cy2-9+b); catEye(cx2+5,cy2-9+b);
+  // Nose
+  bebX.fillStyle='#ff9090'; bebX.beginPath(); bebX.ellipse(cx2,cy2-4+b,2.5,2,0,0,6.28); bebX.fill();
+  // Whiskers
+  bebX.strokeStyle='rgba(255,255,255,.65)'; bebX.lineWidth=.9;
+  [[cx2,cy2-3+b,cx2-14,cy2-4+b],[cx2,cy2-3+b,cx2+14,cy2-4+b],
+   [cx2,cy2-2+b,cx2-14,cy2-1+b],[cx2,cy2-2+b,cx2+14,cy2-1+b]].forEach(([x1,y1,x2,y2])=>{
+    bebX.beginPath(); bebX.moveTo(x1,y1); bebX.lineTo(x2,y2); bebX.stroke();
+  });
+}
+
+// ════════════════════════════════════════════════
+//  LETTER DISPLAY
+// ════════════════════════════════════════════════
+let currentPart=-1;
+let typewriterI=0, typewriterTimer=null;
+
+function buildProgressDots(){
+  const el=document.getElementById('letterProgress');
+  el.innerHTML='';
+  for(let i=0;i<TOTAL_PARTS;i++){
+    const d=document.createElement('div');
+    d.className='letter-dot'; d.id='dot'+i; el.appendChild(d);
+  }
+}
+
+function revealPart(idx){
+  if(idx<=currentPart) return;
+  currentPart=idx;
+
+  // Update dots
+  for(let i=0;i<TOTAL_PARTS;i++){
+    const d=document.getElementById('dot'+i);
+    if(!d) continue;
+    if(i<idx) d.className='letter-dot done';
+    else if(i===idx) d.className='letter-dot active';
+    else d.className='letter-dot';
+  }
+
+  const part=LETTER_PARTS[idx];
+  const el=document.getElementById('letterText');
+
+  // Typewriter
+  clearInterval(typewriterTimer);
+  el.innerHTML='';
+  const fullText=part.text;
+  const sigText=part.sig||'';
+  let i2=0;
+  typewriterTimer=setInterval(()=>{
+    if(i2<fullText.length){
+      el.innerHTML=fullText.slice(0,++i2).replace(/\n/g,'<br/>')+(sigText?'':'<span style="opacity:.4">|</span>');
+    } else {
+      el.innerHTML=fullText.replace(/\n/g,'<br/>');
+      if(sigText) el.innerHTML+=`<div class="letter-sig">${sigText}</div>`;
+      clearInterval(typewriterTimer);
+    }
+  },22);
+
+  chime();
+}
+
+// ════════════════════════════════════════════════
+//  SNAP LOGIC
+// ════════════════════════════════════════════════
+function trySnap(p){
+  const dist=Math.hypot(p.x-p.tx,p.y-p.ty);
+  const snapDist=p.r*.85;
+  if(dist<snapDist && !p.snapped){
+    p.snapped=true;
+    p.x=p.tx; p.y=p.ty;
+    p.snapAnim=1.0;
+    placedCount++;
+    heartGlowAmt=placedCount/PIECE_COUNT;
+    softSnap();
+    spawnBurst(p.tx,p.ty,p.tint);
+    snapFeedback(p.tx,p.ty);
+
+    // Reveal letter part
+    const partIdx=Math.min(Math.floor(placedCount/(PIECE_COUNT/TOTAL_PARTS)),TOTAL_PARTS-1);
+    if(partIdx>currentPart) revealPart(partIdx);
+
+    // Check complete
+    if(placedCount===PIECE_COUNT){
+      setTimeout(completeHeart,600);
+    }
+    return true;
+  }
+  return false;
+}
+
+function snapFeedback(x,y){
+  const ring=document.createElement('div');
+  ring.className='snap-ring';
+  ring.style.cssText=`left:${x+pzC.offsetLeft}px;top:${y+pzC.offsetTop}px;width:60px;height:60px;`;
+  document.body.appendChild(ring);
+  setTimeout(()=>ring.remove(),600);
+}
+
+// ════════════════════════════════════════════════
+//  COMPLETE HEART
+// ════════════════════════════════════════════════
+function completeHeart(){
+  heartComplete();
+  spawnHeartBurst();
+  finalMode=true;
+  finalAnimT=0;
+  // After 2s → show final screen
+  setTimeout(showFinal,2200);
+}
+
+function showFinal(){
+  const fs=document.getElementById('finalScreen');
+  fs.classList.add('active');
+  const lines=['fn0','fn1','fn2','fn3','fn4'];
+  lines.forEach((id,i)=>setTimeout(()=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.add('show');
+  },300+i*800));
+  setTimeout(()=>document.getElementById('replayBtn').classList.add('show'),300+lines.length*800+400);
+  heartComplete();
+  // Walk beb across final screen
+  setTimeout(walkBebFinal,1200);
+}
+
+function walkBebFinal(){
+  bebVisible=true;
+  bebState='walking';
+  const bebEl=document.getElementById('bebCanvas');
+  bebEl.style.bottom='auto';
+  bebEl.style.top=(BH*.72)+'px';
+  bebEl.style.left='-80px';
+  let bx=-80;
+  const walk=setInterval(()=>{
+    bx+=1.8;
+    bebEl.style.left=bx+'px';
+    if(bx>BW*.45){
+      clearInterval(walk);
+      bebState='idle';
+    }
+  },16);
+}
+
+// ════════════════════════════════════════════════
+//  TOUCH / MOUSE INPUT
+// ════════════════════════════════════════════════
+function getPos(e){
+  const r=pzC.getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return{x:src.clientX-r.left, y:src.clientY-r.top};
+}
+
+pzC.addEventListener('touchstart',onDown,{passive:false});
+pzC.addEventListener('mousedown',onDown);
+pzC.addEventListener('touchmove',onMove,{passive:false});
+pzC.addEventListener('mousemove',onMove);
+pzC.addEventListener('touchend',onUp);
+pzC.addEventListener('mouseup',onUp);
+
+function onDown(e){
+  if(!pzActive) return;
+  e.preventDefault();
+  if(AC.state==='suspended') AC.resume();
+  const pos=getPos(e);
+  // Find topmost piece under tap (reverse order = top first)
+  for(let i=pieces.length-1;i>=0;i--){
+    const p=pieces[i];
+    if(p.snapped) continue;
+    if(Math.hypot(pos.x-p.x,pos.y-p.y)<p.r+6){
+      dragging=p;
+      dragOX=pos.x-p.x; dragOY=pos.y-p.y;
+      // bring to front
+      pieces.splice(i,1); pieces.push(p);
+      // Dislodge from beb
+      if(bebSitPiece===p){ bebSitPiece=null; }
+      tone(440,.1,.08,'sine');
+      break;
+    }
+  }
+  // Check beb tap
+  const bebEl=document.getElementById('bebCanvas');
+  const br=bebEl.getBoundingClientRect();
+  const src2=e.touches?e.touches[0]:e;
+  if(src2.clientX>br.left&&src2.clientX<br.right&&src2.clientY>br.top&&src2.clientY<br.bottom){
+    showBebMsg();
+  }
+}
+
+function onMove(e){
+  e.preventDefault();
+  if(!dragging) return;
+  const pos=getPos(e);
+  dragging.x=Math.max(dragging.r,Math.min(PW-dragging.r,pos.x-dragOX));
+  dragging.y=Math.max(dragging.r,Math.min(PH-dragging.r,pos.y-dragOY));
+}
+
+function onUp(e){
+  if(!dragging) return;
+  const snapped=trySnap(dragging);
+  if(!snapped) tone(330,.08,.06,'sine');
+  dragging=null;
+}
+
+function showBebMsg(){
+  const el=document.getElementById('bebMsg');
+  el.classList.add('show');
+  tone(880,.1,.06,'sine');
+  tone(1108,.15,.05,'sine',.06);
+  setTimeout(()=>el.classList.remove('show'),4000);
+}
+
+// Beb sits on a random unsnapped piece occasionally
+function bebSit(){
+  if(!pzActive||finalMode) return;
+  const unsnapped=pieces.filter(p=>!p.snapped&&p!==dragging);
+  if(unsnapped.length===0) return;
+  const target=unsnapped[Math.floor(Math.random()*unsnapped.length)];
+  bebSitPiece=target;
+  bebVisible=true;
+  bebState='sitting';
+
+  const bebEl=document.getElementById('bebCanvas');
+  const r=pzC.getBoundingClientRect();
+  bebEl.style.left=(r.left+target.x-40)+'px';
+  bebEl.style.bottom='auto';
+  bebEl.style.top=(r.top+target.y-55)+'px';
+
+  bebSitTimer=setTimeout(()=>{
+    bebSitPiece=null;
+    bebVisible=false;
+    setTimeout(bebSit,8000+Math.random()*8000);
+  },4000);
+}
+
+// ════════════════════════════════════════════════
+//  MAIN RENDER LOOP
+// ════════════════════════════════════════════════
+let raf;
+function loop(){
+  raf=requestAnimationFrame(loop);
+  pzT++;
+
+  drawBg();
+  if(!pzActive) return;
+
+  pzX.clearRect(0,0,PW,PH);
+
+  drawHeartOutline();
+
+  // Update burst particles
+  burstParticles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.life-=p.dec;});
+  burstParticles=burstParticles.filter(p=>p.life>0);
+  drawBurstParticles();
+
+  // Update piece animations
+  pieces.forEach(p=>{
+    if(p.snapAnim>0) p.snapAnim=Math.max(0,p.snapAnim-.035);
+  });
+
+  // Heart glow pulse when complete
+  if(finalMode){
+    finalAnimT++;
+    heartGlowAmt=Math.min(1,.9+Math.sin(finalAnimT*.08)*.1);
+  }
+
+  // Draw snapped pieces first, then unsnapped, then dragging last
+  const snappedP=pieces.filter(p=>p.snapped&&p!==dragging);
+  const freeP=pieces.filter(p=>!p.snapped&&p!==dragging);
+  snappedP.forEach(drawPiece);
+  freeP.forEach(drawPiece);
+  if(dragging) drawPiece(dragging);
+
+  // Beb
+  drawBeb();
+}
+
+// ════════════════════════════════════════════════
+//  START / REPLAY
+// ════════════════════════════════════════════════
+function startPuzzle(){
+  if(AC.state==='suspended') AC.resume();
+  startAmbient();
+
+  document.getElementById('openScreen').classList.remove('active');
+  setTimeout(()=>document.getElementById('openScreen').style.display='none',900);
+
+  document.getElementById('puzzleScreen').classList.add('active');
+
+  sizeCanvas();
+  buildPieces();
+  buildProgressDots();
+  placedCount=0; currentPart=-1; heartGlowAmt=0; finalMode=false;
+  burstParticles=[]; bebVisible=false; bebSitPiece=null;
+
+  // Show first letter part immediately
+  setTimeout(()=>revealPart(0),800);
+
+  // Beb appears after a moment
+  const bebEl=document.getElementById('bebCanvas');
+  bebEl.style.bottom='220px';
+  bebEl.style.top='auto';
+  bebEl.style.left=(BW-90)+'px';
+  setTimeout(()=>{
+    bebVisible=true;
+    bebState='idle';
+  },2000);
+  setTimeout(bebSit,10000+Math.random()*5000);
+
+  pzActive=true;
+  document.getElementById('pieceHint').style.opacity='1';
+  setTimeout(()=>document.getElementById('pieceHint').style.opacity='0',4000);
+}
+
+function replay(){
+  location.reload();
+}
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+window.addEventListener('resize',()=>{
+  if(pzActive){ sizeCanvas(); buildPieces(); }
+});
+
+loop();
+</script>
+</body>
+</html>
